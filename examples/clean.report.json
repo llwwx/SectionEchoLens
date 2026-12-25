@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "summary": {
+    "sections": 2,
+    "duplicate_groups": 0,
+    "unapproved_groups": 0,
+    "redundant_known_tokens": 0,
+    "redundant_unknown_counts": 0
+  },
+  "details": {
+    "groups": []
+  }
+}

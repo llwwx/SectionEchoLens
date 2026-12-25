@@ -1,0 +1,16 @@
+{
+  "sections": [
+    {
+      "id": "a",
+      "role": "system",
+      "text": "Use structured output",
+      "tokens": 4
+    },
+    {
+      "id": "b",
+      "role": "developer",
+      "text": "Use  structured\noutput",
+      "tokens": 4
+    }
+  ]
+}

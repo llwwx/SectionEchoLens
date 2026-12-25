@@ -1,0 +1,16 @@
+{
+  "sections": [
+    {
+      "id": "a",
+      "role": "system",
+      "text": "Use structured output",
+      "tokens": 4
+    },
+    {
+      "id": "b",
+      "role": "user",
+      "text": "Summarize a paper",
+      "tokens": 4
+    }
+  ]
+}

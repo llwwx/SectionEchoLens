@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "sections": 2,
+    "duplicate_groups": 1,
+    "unapproved_groups": 1,
+    "redundant_known_tokens": 4,
+    "redundant_unknown_counts": 0
+  },
+  "details": {
+    "groups": [
+      {
+        "digest": "16ad6467af6b1daa294a2a24b53cffc01fbe223743b2d9179f337dfc7f598358",
+        "occurrences": [
+          {
+            "id": "a",
+            "role": "system",
+            "tokens": 4,
+            "reusable": false
+          },
+          {
+            "id": "b",
+            "role": "developer",
+            "tokens": 4,
+            "reusable": false
+          }
+        ],
+        "intentional": false,
+        "roles": [
+          "developer",
+          "system"
+        ]
+      }
+    ]
+  }
+}

@@ -2,7 +2,7 @@
 
 <img src="assets/banner.svg" alt="SectionEchoLens · Find repeated prompt sections without altering instructions." width="100%">
 
-**Find repeated prompt sections without altering instructions.**
+**Measure repetition within each prompt role while preserving cross-role context.**
 
 <img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
@@ -11,6 +11,35 @@
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+
+The same instruction occurs once in system and twice in developer. Only the second developer occurrence contributes to the within-role token estimate.
+
+```bash
+python sectionecholens.py examples/roles.json --json
+```
+
+[Input](examples/roles.json) → [Full report](examples/roles.report.json) · `REVIEW` · exit `1`.
+
+Reported `summary`
+
+```json
+{
+  "sections": 3,
+  "duplicate_groups": 1,
+  "unapproved_groups": 1,
+  "redundant_known_tokens": 3,
+  "redundant_unknown_counts": 0,
+  "cross_role_texts": 1
+}
+```
+
+## What gets counted as a repeat?
+
+Choose `scope: "role"` to group by normalized text and role. The first occurrence in each role is the baseline. The remaining occurrences contribute their supplied token counts unless every item in that group is marked `reusable: true`. Missing token counts are tracked separately. The example counts 3 known tokens instead of the prompt-wide 7.
+
+`details.cross_role` lists digests and roles for shared text. These entries alone do not trigger review in role scope. Omit the option or use `"prompt"` to compare across roles. Both modes keep text out of reports and leave the prompt intact. Review meaning before deleting anything.
 
 ## Why SectionEchoLens?
 

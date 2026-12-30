@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Find repeated prompt sections without altering instructions."""
 
 from __future__ import annotations
 
@@ -44,6 +44,13 @@ def _object(pairs):
     return result
 
 
+def _finite_float(value):
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise ValueError(f"number out of range: {value}")
+    return parsed
+
+
 def _constant(value):
     raise ValueError(f"invalid JSON constant: {value}")
 
@@ -56,7 +63,11 @@ def analyze(data, base_dir):
     import unicodedata
     from collections import defaultdict
 
+    scope = data.get("scope", "prompt")
+    if scope not in ("prompt", "role"):
+        raise ValueError("scope must be prompt or role")
     groups = defaultdict(list)
+    roles_by_text = defaultdict(set)
     seen = set()
     for r in rows(data, "sections"):
         k = r["id"]
@@ -79,14 +90,17 @@ def analyze(data, base_dir):
         norm = " ".join(unicodedata.normalize("NFC", s).split())
         if not norm:
             raise ValueError("empty section")
-        groups[norm].append({"id": k, "role": role, "tokens": tok, "reusable": reusable})
+        key = (norm, role if scope == "role" else None)
+        groups[key].append({"id": k, "role": role, "tokens": tok, "reusable": reusable})
+        if scope == "role":
+            roles_by_text[norm].add(role)
     if not seen:
         raise ValueError("need sections")
     repeated = []
     bad = 0
     tokens = 0
     unknown = 0
-    for norm, g in groups.items():
+    for (norm, _), g in groups.items():
         if len(g) < 2:
             continue
         intentional = all(x["reusable"] for x in g)
@@ -103,7 +117,7 @@ def analyze(data, base_dir):
                 "roles": sorted({x["role"] for x in g}),
             }
         )
-    return report(
+    result = report(
         not bad,
         {
             "sections": len(seen),
@@ -114,6 +128,15 @@ def analyze(data, base_dir):
         },
         {"groups": repeated},
     )
+    if scope == "role":
+        cross = [
+            {"digest": hashlib.sha256(norm.encode()).hexdigest(), "roles": sorted(roles)}
+            for norm, roles in roles_by_text.items()
+            if len(roles) > 1
+        ]
+        result["summary"]["cross_role_texts"] = len(cross)
+        result["details"]["cross_role"] = cross
+    return result
 
 
 def main(argv=None):
@@ -127,12 +150,13 @@ def main(argv=None):
             ns.input.read_text(encoding="utf-8"),
             object_pairs_hook=_object,
             parse_constant=_constant,
+            parse_float=_finite_float,
         )
         if not isinstance(data, dict):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, ArithmeticError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

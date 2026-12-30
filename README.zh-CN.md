@@ -2,7 +2,7 @@
 
 <img src="assets/banner.zh-CN.svg" alt="SectionEchoLens · 跨角色提示词重复段落分组、实际冗余 token 统计" width="100%">
 
-**跨角色提示词重复段落分组、实际冗余 token 统计**
+**按提示词角色检查重复，区分同角色冗余与跨角色复述。**
 
 <img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
@@ -11,6 +11,35 @@
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+
+同一要求在系统消息中出现一次，在开发者消息中出现两次。按角色检查时，只有第二条开发者消息计入重复词元。
+
+```bash
+python sectionecholens.py examples/roles.json --json
+```
+
+[输入](examples/roles.json) → [完整报告](examples/roles.report.json)，`REVIEW`，退出码 `1`。
+
+报告中的 `summary`
+
+```json
+{
+  "sections": 3,
+  "duplicate_groups": 1,
+  "unapproved_groups": 1,
+  "redundant_known_tokens": 3,
+  "redundant_unknown_counts": 0,
+  "cross_role_texts": 1
+}
+```
+
+## 哪些内容计入重复量？
+
+设置 `scope: "role"` 后按归一化文本和角色共同分组。每个角色内首次出现的内容作为基准。除非组内所有片段都标记了 `reusable: true`，后续出现的内容会按用户提供的词元数计入重复量。缺少词元数的记录单独统计。示例中按角色计 3 个已知词元，按整份提示词计 7 个。
+
+`details.cross_role` 列出跨角色文本的摘要及角色。按角色检查时，仅有这类记录不会触发复核。省略该字段或使用 `"prompt"` 可跨角色比较。两种模式都不会在报告中写入正文或改动提示词，删除前仍需核对语义。
 
 ## 为什么用 SectionEchoLens
 

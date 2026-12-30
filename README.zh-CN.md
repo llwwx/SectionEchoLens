@@ -69,7 +69,7 @@ sectionecholens examples/flagged.json
 
 ## 工作原理
 
-sections 提供唯一 id、role、text 和可选 tokens、reusable。按 NFC 和空白归一后保留大小写比较，重复组内每一项都需标记可复用。
+先做 Unicode NFC 规范化并合并连续空白，保留大小写，再按完整文本是否相同分组。比较角色内和跨角色的重复位置，使用调用方提供的词元数统计冗余。
 
 ## 集成示例
 
@@ -113,7 +113,7 @@ sectionecholens examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+`sections` 按顺序给出唯一 `id`、`text` 和 `role`。角色可选 `system`、`developer`、`user` 或 `assistant`。可选字段 `tokens` 为外部测得的词元数，`reusable` 为布尔值。若某组有意重复，组内每一项都需标记为可复用。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -149,7 +149,7 @@ sectionecholens [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-仅统计已经提供的词元数，不自动删除文本。
+只匹配规范化后完全相同的文本，不判断语义是否重复。工具使用已提供的词元数统计冗余，不会自动删除文本。
 
 ## 开发验证
 

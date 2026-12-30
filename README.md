@@ -1,26 +1,29 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="SectionEchoLens · Find repeated prompt sections without altering instructions." width="100%">
-
-**Measure repetition within each prompt role while preserving cross-role context.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
+<img src="assets/banner.svg" alt="SectionEchoLens · Which echoes cost extra tokens?" width="100%">
 
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/SectionEchoLens/actions/workflows/ci.yml)
 
-[Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
-
 </div>
 
-**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+**Find repeated prompt sections by role, normalize whitespace and estimate redundant tokens without conflating shared instructions across roles.**
+
+[Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
+
+## One-minute demo
 
 The same instruction occurs once in system and twice in developer. Only the second developer occurrence contributes to the within-role token estimate.
+
+From the checkout with Python 3.11 or later
 
 ```bash
 python sectionecholens.py examples/roles.json --json
 ```
 
 [Input](examples/roles.json) → [Full report](examples/roles.report.json) · `REVIEW` · exit `1`.
+
+<details>
+<summary>Inspect the JSON example</summary>
 
 Reported `summary`
 
@@ -35,6 +38,12 @@ Reported `summary`
 }
 ```
 
+</details>
+
+<img src="assets/concept.svg" alt="Only the later developer section c adds three redundant tokens. Section a belongs to the system role and is counted separately." width="100%">
+
+> Inspect sections b and c together. Compare the shared text across roles separately before deciding which instructions to keep.
+
 ## What gets counted as a repeat?
 
 Choose `scope: "role"` to group by normalized text and role. The first occurrence in each role is the baseline. The remaining occurrences contribute their supplied token counts unless every item in that group is marked `reusable: true`. Missing token counts are tracked separately. The example counts 3 known tokens instead of the prompt-wide 7.
@@ -47,7 +56,9 @@ Choose `scope: "role"` to group by normalized text and role. The first occurrenc
 - Whitespace disguises repetition.
 - A repeated section lacks approval.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · duplicate_groups" width="100%">
+## How it works
+
+Index normalized explicit sections within each role and across roles. Report exact groups, locations, and redundant supplied token counts. Distinguish repeated mandatory prose from content deliberately marked reusable.
 
 ## Quick start
 
@@ -65,11 +76,7 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 sectionecholens examples/flagged.json
 ```
 
-<img src="assets/demo.svg" alt="SectionEchoLens terminal output for both fixtures, exit codes 0 and 1" width="100%">
-
-## How it works
-
-Index normalized explicit sections within each role and across roles. Report exact groups, locations, and redundant supplied token counts. Distinguish repeated mandatory prose from content deliberately marked reusable.
+<img src="assets/demo.svg" alt="SectionEchoLens terminal runs, clean.json exits 0 and flagged.json exits 1" width="100%">
 
 ## Integration
 
@@ -152,6 +159,8 @@ Use `--json` for structured output, `--version` for the installed version and `-
 Exact normalized equality, not semantic duplication. No auto-deletion. Mark intentional repeats reusable in every repeated occurrence.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, standard library, v0.1.0, 0BSD" width="490">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 

@@ -1,26 +1,29 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="SectionEchoLens · 跨角色提示词重复段落分组、实际冗余 token 统计" width="100%">
-
-**按提示词角色检查重复，区分同角色冗余与跨角色复述。**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
+<img src="assets/banner.zh-CN.svg" alt="SectionEchoLens · 哪些重复会多算词元？" width="100%">
 
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/SectionEchoLens/actions/workflows/ci.yml)
 
-[快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
-
 </div>
 
-**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+**按角色检查提示词重复段落，归一化空白并估算冗余词元，单独列出跨角色共享的指令。**
+
+[快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
+
+## 一分钟试跑
 
 同一要求在系统消息中出现一次，在开发者消息中出现两次。按角色检查时，只有第二条开发者消息计入重复词元。
+
+在仓库根目录用 Python 3.11 或更高版本运行
 
 ```bash
 python sectionecholens.py examples/roles.json --json
 ```
 
 [输入](examples/roles.json) → [完整报告](examples/roles.report.json)，`REVIEW`，退出码 `1`。
+
+<details>
+<summary>查看 JSON 示例</summary>
 
 报告中的 `summary`
 
@@ -35,6 +38,12 @@ python sectionecholens.py examples/roles.json --json
 }
 ```
 
+</details>
+
+<img src="assets/concept.zh-CN.svg" alt="只有较晚出现的开发者段落 c 增加 3 个冗余词元。a 属于系统角色，单独统计。" width="100%">
+
+> 一起核对段落 b 和 c，再单独审查跨角色共享的文本，决定保留哪些指令。
+
 ## 哪些内容计入重复量？
 
 设置 `scope: "role"` 后按归一化文本和角色共同分组。每个角色内首次出现的内容作为基准。除非组内所有片段都标记了 `reusable: true`，后续出现的内容会按用户提供的词元数计入重复量。缺少词元数的记录单独统计。示例中按角色计 3 个已知词元，按整份提示词计 7 个。
@@ -47,7 +56,9 @@ python sectionecholens.py examples/roles.json --json
 - 空白差异掩盖重复。
 - 重复段落未获复用标记。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · duplicate_groups" width="100%">
+## 工作原理
+
+先做 Unicode NFC 规范化并合并连续空白，保留大小写，再按完整文本是否相同分组。比较角色内和跨角色的重复位置，使用调用方提供的词元数统计冗余。
 
 ## 快速开始
 
@@ -65,11 +76,7 @@ sectionecholens examples/clean.json --json
 sectionecholens examples/flagged.json
 ```
 
-<img src="assets/demo.zh-CN.svg" alt="SectionEchoLens 两组示例的终端输出及退出码 0 和 1" width="100%">
-
-## 工作原理
-
-先做 Unicode NFC 规范化并合并连续空白，保留大小写，再按完整文本是否相同分组。比较角色内和跨角色的重复位置，使用调用方提供的词元数统计冗余。
+<img src="assets/demo.zh-CN.svg" alt="SectionEchoLens 终端实录，clean.json 退出码 0，flagged.json 退出码 1" width="100%">
 
 ## 集成示例
 
@@ -152,6 +159,8 @@ sectionecholens [-h] [--version] [--json] input
 只匹配规范化后完全相同的文本，不判断语义是否重复。工具使用已提供的词元数统计冗余，不会自动删除文本。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，仅用标准库，版本 0.1.0，0BSD" width="490">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 
